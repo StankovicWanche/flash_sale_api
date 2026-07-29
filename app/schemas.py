@@ -1,4 +1,3 @@
-# Import BaseModel, Field, and ConfigDict from Pydantic's core toolkit
 from pydantic import BaseModel, Field, ConfigDict
 
 # --- 2. USER SCHEMAS ---

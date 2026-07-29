@@ -1,49 +1,58 @@
 # --- 1. THE IMPORTS SECTION (The Top of the File) ---
 # Import our new descriptive custom exceptions from our local exceptions module
 from app.exceptions import ProductNotFoundException, ProductOutOfStockException, InsufficientStockException
+
 # Import the security guard dependency function to intercept requests
 from app.dependencies import get_current_user 
+
 # Import the main FastAPI application toolkit to run our backend server
 from fastapi import FastAPI, Depends, HTTPException, status
+
 # Import the CORS middleware component to permit external frontend connections
 from fastapi.middleware.cors import CORSMiddleware
+
+# Needed to read variables from .env file
+import os  
+
 # Import the helper tool to build standard OAuth2 login forms for credentials
 from fastapi.security import OAuth2PasswordRequestForm
+
 # Import the Session controller from SQLAlchemy to interact with database rows
 from sqlalchemy.orm import Session
 
 # Import the database engine, base class, and local connection creator tools
 from app.database import engine, Base, SessionLocal, redis_client
+
 # Import all our database table designs (User, Product, and Order)
 from app.models import User, Product, Order
+
 # Import our data formatting blueprints (UserCreate, UserResponse, Token, ProductCreate, ProductResponse, OrderCreate, OrderResponse)
 from app.schemas import UserCreate, UserResponse, Token, ProductCreate, ProductResponse, OrderCreate, OrderResponse
+
 # Import security tools to hash passwords, check hashes, and issue secret login tokens
 from app.security import hash_password, verify_password, create_access_token
 
 # --- 2. DATABASE INITIALIZATION & INSTANCE SETUP ---
-# Tell SQLAlchemy to automatically create any missing tables inside flash_sale.db on startup
+# Tells SQLAlchemy to automatically create any missing tables inside flash_sale.db on startup
 Base.metadata.create_all(bind=engine)
 
-# Spin up our primary FastAPI server application instance with a clean title
 app = FastAPI(title="Flash Sale E-Commerce API")
-
 
 # --- CORS SECURITY MIDDLEWARE CONFIGURATION ---
 # Define a list of frontend application URL origins allowed to connect to this API
-origins = [
-    "http://localhost:3000",      # Default development URL port for React apps
-    "http://localhost:5173",      # Default development URL port for Vite / Vue apps
-    "*"                           # Wildcard symbol allowing ANY web domain to connect during testing
-]
+# We read this from .env so we can change it for dev vs production without touching code
+origins = os.getenv("ALLOWED_ORIGINS", "http://localhost:3000").split(",") 
+# os.getenv gets the value from .env. If not found, defaults to localhost:3000
+# .split(",") turns "url1,url2" into ["url1", "url2"]
 
 # Attach the built-in FastAPI CORSMiddleware into your core application stack
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=origins,        # Pass our approved server list to intercept browser blocking
-    allow_credentials=True,       # Permit client browsers to pass authentication cookies or headers
-    allow_methods=["*"],          # Permit all standard HTTP operation verbs (GET, POST, PUT, DELETE)
-    allow_headers=["*"],          # Permit any custom browser network headers (like Authorization keys)
+    allow_origins=origins,       # Pass our approved server list to intercept browser blocking
+    allow_credentials=True,      # Permit client browsers to pass authentication cookies or headers
+                                 # IMPORTANT: Must be True for login/JWT. But then we CANNOT use "*"
+    allow_methods=["*"],         # Permit all standard HTTP operation verbs (GET, POST, PUT, DELETE)
+    allow_headers=["*"],         # Permit any custom browser request headers (like Authorization keys)
 )
 
 

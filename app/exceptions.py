@@ -6,7 +6,7 @@ from fastapi import HTTPException, status
 class FlashSaleException(HTTPException):
     # The default status code for business logic rule violations is 400 Bad Request
     status_code = status.HTTP_400_BAD_REQUEST
-    # The default technical error code string that your future frontend can read instantly
+    # The default technical error code string that the future frontend can read instantly
     error_code = "BAD_REQUEST"
     # The human-readable default message to display if no specific details are provided
     detail = "A flash sale business rule violation occurred."
