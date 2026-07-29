@@ -21,5 +21,18 @@ A high-performance, race-condition-proof backend service designed to handle mass
 
 1. **Product Ingestion**: When items are posted via `POST /products`, inventory counts are automatically synchronized as in-memory keys in Redis (`product:{id}:stock`).
 2. **Order Shield**: Inbound transactions hitting `POST /orders` decrement the cache state natively.
-3. **Fail-Safe Persistence**: Valid transactions are written downstream via SQLAlchemy sessions; any downstream operational failure triggers an automatic roll-back (`INCRBY`) on the corresponding Redis cache key.
-4.
+3. **Fail-Safe Persistence**: Valid transactions are written downstream via SQLAlchemy sessions; any downstream operational failure triggers an automatic roll-back (`INCRBY`) on the corresponding Redis cache key. 
+
+
+## 🔐 Security Updates
+
+- **JWT Authentication**: All endpoints protected with access tokens
+- **CORS Protection**: Only allows requests from specific frontend origins
+- **Secrets Management**: Uses `.env` file for `SECRET_KEY` and other configs
+
+## ⚙️ Setup & Run Locally
+
+1.  **Clone the repo**
+```bash
+git clone https://github.com/StankovicWanche/flash_sale_api.git
+cd flash_sale_api
